@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My subscriptions</title>
+<meta name="description" content="See every subscription in one place, with what it costs each month.">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-title" content="Subscriptions">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffc629" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#2b130a" media="(prefers-color-scheme:dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;800;900&display=swap">
+<style>
+:root{color-scheme:light dark;--g:light-dark(#ffc629,#2b130a);--ink:light-dark(#2b1208,#ffe6a6);--w:light-dark(#5b2b1a,#f0b11b);--wb:light-dark(#38160a,#a87205);--wi:light-dark(#ffe9b8,#2b1208);--st:light-dark(#ffc629,#6b3318);--hi:light-dark(#8a4a30,#ffda75);--deep:light-dark(#f5b000,#3a1c10);--coin:light-dark(#ffd860,#44220f);--paper:light-dark(#fffaf0,#3a1d11);--line:light-dark(#dfc894,#6d4128);--bad:light-dark(#a8161f,#ffb3a8);--head:Gabarito,"Arial Rounded MT Bold",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--g);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer;border:0;border-radius:12px;background:none}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+a{color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.page{position:relative;max-width:600px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 34px max(16px,env(safe-area-inset-left));display:grid;gap:30px;grid-template-columns:minmax(0,1fr)}
+
+header{position:relative}
+body{position:relative}
+.sky{position:absolute;inset:0 0 auto;height:420px;overflow:hidden;pointer-events:none}
+#coin{position:absolute;right:-92px;top:-104px;width:260px}
+h1{font:800 20px/1.2 var(--head)}
+#total{font:900 clamp(76px,24.5vw,136px)/.9 var(--head);letter-spacing:-.045em;margin:20px 0 8px -.03em;overflow-wrap:anywhere}
+#total small{display:block;font-size:.4em;letter-spacing:-.02em;margin-top:8px}
+#per{font:800 21px/1.25 var(--head)}
+#more{margin-top:6px;font-weight:500}
+.tools{display:flex;gap:8px;margin-top:16px}
+.tools input{flex:1 1 0}.tools select{flex:0 1 158px}
+.tools input,.tools select{background:var(--coin);border-color:transparent;border-radius:23px;padding-inline:16px;font-weight:500}
+.tools input::placeholder{color:inherit;opacity:.8}
+
+/* the wallet */
+.wallet{position:relative;isolation:isolate}
+.wallet::before{content:"";position:absolute;inset:34px 0 0;background:var(--wb);border-radius:30px;z-index:-1}
+.cards{padding-inline:13px}
+.card{position:relative;overflow:hidden;background:var(--c);color:var(--k);border-radius:20px;padding:0 0 20px;box-shadow:0 -5px 0 rgb(30 8 0/.2),inset 0 2px 0 rgb(255 255 255/.34)}
+.cards .card+.card{margin-top:-20px}
+.cards .card{animation:rise .55s cubic-bezier(.2,.9,.3,1.12) backwards;animation-delay:calc(var(--i)*55ms)}
+.still .card{animation:none}
+@keyframes rise{from{transform:translateY(70px)}}
+.art{position:absolute;right:-18px;top:-22px;width:138px;height:138px;opacity:.15;transform:rotate(-14deg);pointer-events:none}
+.art svg,.ic svg{width:100%;height:100%;display:block}
+.row{position:relative;display:flex;gap:13px;align-items:center;width:100%;text-align:start;padding:13px 15px 11px;border-radius:20px;min-height:66px}
+.row:focus-visible{outline-offset:-5px}
+.ic{flex:none;width:30px;height:30px}
+.tx{flex:1}
+.row b{display:block;font:800 19px/1.15 var(--head);overflow-wrap:anywhere}
+.row i{display:block;font-style:normal;font-size:14.5px;line-height:1.35;margin-top:2px}
+.row .one{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.amt{font:900 25px/1 var(--head);letter-spacing:-.02em;white-space:nowrap;text-align:end}
+.amt i{font:500 13.5px/1.3 Figtree,system-ui,sans-serif;letter-spacing:0}
+.amt.no{font-size:17px}
+.body{position:relative;padding:0 15px 12px}
+.body p+p{margin-top:6px}.body p{overflow-wrap:anywhere}
+.do{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.do button{flex:1 1 130px;font-weight:700;padding:0 12px;box-shadow:inset 0 0 0 2px var(--k)}
+.do button:first-child{background:var(--k);color:var(--c)}
+#lactive .card:last-child{padding-bottom:58px}
+#none{padding:58px 30px 52px;color:light-dark(#ffe9b8,#2b1208);font:600 19px/1.4 var(--head);text-align:center}
+.pocket{position:relative;margin-top:-38px;color:var(--wi)}
+.lip{display:flex;height:40px;margin-bottom:-1px}
+.lip i{flex:1;background:repeating-linear-gradient(90deg,var(--st) 0 8px,transparent 8px 14px) 9px 9px/100% 2px no-repeat,linear-gradient(var(--hi) 2px,var(--w) 2px)}
+.lip i:first-child{border-top-left-radius:6px}.lip i:last-child{border-top-right-radius:6px;background-position:0 9px,0 0;background-size:calc(100% - 9px) 2px,auto}
+.lip svg{flex:none;width:140px;height:40px;display:block}
+.front{position:relative;background:var(--w);border-radius:0 0 30px 30px;padding:8px 24px 28px}
+.front::after{content:"";position:absolute;inset:-31px 9px 10px;border:2px dashed var(--st);border-top:0;border-radius:0 0 22px 22px;pointer-events:none}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts button{flex:1 1 130px;min-height:52px;font:800 17px/1.2 var(--head);padding:0 10px;border-radius:26px}
+#scan{background:var(--st);color:light-dark(#2b1208,#ffe6a6)}
+#add{box-shadow:inset 0 0 0 2px var(--wi)}
+#last{margin-top:12px;font-size:14.5px;text-align:center}
+
+/* scan results print as a till receipt */
+#panel{position:relative;z-index:1;margin:16px 0 4px;padding:18px 18px 26px;background:#fffdf6;color:#2b1208;clip-path:inset(0 0 1px);--n:7px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--n)) 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--n)) 100%}
+#panel strong{display:block;font:800 21px/1.2 var(--head)}
+#panel p{margin-top:4px}
+#panel li{padding:8px 0;border-top:2px dotted #cdb98c;overflow-wrap:anywhere}
+#panel ul:not(:empty){margin-top:10px}
+progress{appearance:none;display:block;width:100%;height:14px;margin:12px 0 6px;border:0;border-radius:7px;overflow:hidden;background:#f1e2bd}
+progress::-webkit-progress-bar{background:#f1e2bd}
+progress::-webkit-progress-value{background:#e07a55;border-radius:7px;transition:width .3s}
+progress::-moz-progress-bar{background:#e07a55}
+.link{font-weight:700;padding:0 12px;margin-inline-start:-12px;text-decoration:underline;text-underline-offset:3px}
+
+h2{font:900 30px/1.05 var(--head);letter-spacing:-.02em}
+.why{margin-top:5px}
+#lcheck{display:grid;gap:14px;margin-top:16px}
+#lcheck .card{padding-bottom:4px;box-shadow:0 5px 0 rgb(60 20 0/.24),inset 0 2px 0 rgb(255 255 255/.34)}
+
+/* five weeks */
+#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+#days span{font-size:13px;font-weight:600;text-align:center}
+#days>div,#days>button{min-height:52px;padding:5px 0 4px;border-radius:11px;background:var(--coin);display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:14px;line-height:1.2;white-space:nowrap}
+#days .past{background:none;opacity:.6}
+#days .now{box-shadow:inset 0 0 0 2.5px var(--ink);font-weight:700}
+#days>button{background:var(--c);color:var(--k);box-shadow:0 4px 0 rgb(60 20 0/.24);font-weight:600}
+#days b{font:800 13.5px/1.2 var(--head);letter-spacing:-.02em}
+#undated{margin-top:14px;font-size:15px}
+
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:12px;font:900 30px/1.05 var(--head);letter-spacing:-.02em;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"Show";font:700 15px/1 Figtree,system-ui,sans-serif;letter-spacing:0;margin-inline-start:auto;padding:11px 17px;border-radius:20px;background:var(--coin)}
+details[open]>summary::after{content:"Hide"}
+.old{margin-top:8px}
+.old .row{padding:13px 0;border-radius:0;align-items:flex-start}
+.old li+li{border-top:2px dotted color-mix(in oklab,var(--ink) 38%,transparent)}
+.old .amt{font-size:20px}.old .amt.no{font-size:15px}
+.cut{flex:none;position:relative;width:50px;height:34px;margin-top:3px}
+.cut u{position:absolute;inset:0;background:var(--c);color:var(--k);border-radius:6px;display:grid;place-items:center}
+.cut u svg{width:18px;height:18px}
+.cut u:first-child{clip-path:polygon(0 0,58% 0,50% 25%,58% 50%,48% 75%,54% 100%,0 100%);transform:rotate(-7deg) translate(-2px,1px)}
+.cut u+u{clip-path:polygon(58% 0,100% 0,100% 100%,54% 100%,48% 75%,58% 50%,50% 25%);transform:rotate(8deg) translate(3px,1px)}
+#dgone{margin-top:14px}
+
+footer{background:var(--w);color:var(--wi);padding:24px 0 max(56px,env(safe-area-inset-bottom))}
+footer>div{max-width:600px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left))}
+footer label{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:600}
+input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--st);padding:0}
+footer p{margin-top:12px;font-size:15px;overflow-wrap:anywhere}
+
+input,select,textarea{width:100%;min-height:46px;font-size:16px;padding:9px 12px;border:2px solid var(--line);border-radius:12px;background:light-dark(#fff,#2b130a)}
+textarea{min-height:76px;resize:vertical;display:block}
+dialog{color:var(--ink);background:var(--paper);border:0;padding:0;width:min(540px,100%);max-width:100%;border-radius:28px 28px 0 0;margin:auto auto 0;overflow:hidden}
+dialog::backdrop{background:rgb(30 8 0/.66)}
+@media(min-width:620px){dialog{margin:auto;border-radius:28px}}
+form{padding:22px 18px 24px;display:grid;gap:14px;max-height:94dvh;overflow:auto}
+#pv .card{padding-bottom:6px;box-shadow:0 5px 0 rgb(60 20 0/.24),inset 0 2px 0 rgb(255 255 255/.34)}
+form label{display:block;font-weight:600;font-size:15px}
+form label>input,form label>select,form label>textarea{margin-top:5px;font-weight:400}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+#err{color:var(--bad);font-weight:700}
+#src{font-size:15px;overflow-wrap:anywhere}
+.end{display:flex;gap:10px;flex-wrap:wrap}
+.end button{flex:1 1 120px;min-height:50px;border-radius:25px;font:800 17px/1.2 var(--head);padding:0 14px}
+#save{background:var(--w);color:var(--wi)}
+#cancel{box-shadow:inset 0 0 0 2px var(--line)}
+#remove{color:var(--bad);box-shadow:inset 0 0 0 2px currentColor}
+#toast{position:fixed;inset:auto 12px max(14px,env(safe-area-inset-bottom));margin-inline:auto;max-width:520px;background:light-dark(#2b1208,#ffe6a6);color:light-dark(#ffe6a6,#2b1208);border-radius:28px;padding:6px 10px 6px 20px;display:flex;align-items:center;gap:8px;min-height:56px;z-index:5;font-weight:600}
+#toast span{flex:1;overflow-wrap:anywhere}
+#toast button{font-weight:700;padding:0 12px;text-decoration:underline;text-underline-offset:3px}
+@media(min-width:940px){
+ .page{max-width:1120px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:40px 64px;padding-top:44px}
+ .page>*{grid-column:1}#active{grid-column:2;grid-row:1/span 4}footer>div{max-width:1120px}#total{font-size:138px}.sky{height:600px}#coin{right:-110px;top:-150px;width:440px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><svg id="coin" viewBox="0 0 250 250"><circle cx="125" cy="131" r="117" style="fill:var(--deep)"/><circle cx="125" cy="121" r="117" style="fill:var(--coin)"/><circle cx="125" cy="121" r="97" style="fill:none;stroke:var(--deep);stroke-width:5;stroke-dasharray:3 9"/><path d="M160 88c-3-17-17-27-34-27-21 0-36 14-36 35 0 20 11 28 11 46 0 14-7 23-16 30h78M82 122h54" style="fill:none;stroke:var(--deep);stroke-width:17"/></svg></div>
+<main class="page">
+<header>
+  <h1>My subscriptions</h1>
+  <p id="total" class="num" aria-live="polite">–</p>
+  <p id="per">Loading your list…</p>
+  <p id="more" hidden></p>
+  <div class="tools" id="tools" hidden>
+    <input id="q" type="search" placeholder="Search" aria-label="Search subscriptions" autocomplete="off">
+    <select id="sort" aria-label="Sort by"><option value="cost">Highest cost</option><option value="next">Next payment</option><option value="name">Name</option></select>
+  </div>
+</header>
+
+<section id="active" aria-label="Paying now"><div class="wallet">
+  <ul class="cards" id="lactive"></ul><p id="none" hidden></p>
+  <div class="pocket">
+    <div class="lip" aria-hidden="true"><i></i><svg viewBox="0 0 140 40"><path d="M0 0H20C36 0 36 23 70 23S104 0 120 0H140V40H0Z" style="fill:var(--w)"/><path d="M0 1H20C36 1 36 24 70 24S104 1 120 1H140" style="fill:none;stroke:var(--hi);stroke-width:2"/><path d="M0 10H16C32 10 34 33 70 33S108 10 124 10H140" style="fill:none;stroke:var(--st);stroke-width:2;stroke-dasharray:8 6"/></svg><i></i></div>
+    <div class="front">
+      <div class="acts"><button id="scan" type="button" disabled>Scan a Gmail</button><button id="add" type="button" disabled>Add one myself</button></div>
+      <div id="panel" role="status" hidden>
+        <strong id="ptitle"></strong>
+        <progress id="pbar" max="100" value="0" aria-label="Scan progress"></progress>
+        <p id="ptext"></p>
+        <ul id="plist"></ul>
+        <button id="pstop" class="link" type="button">Stop</button>
+        <button id="pundo" class="link" type="button" hidden>Undo these changes</button>
+        <button id="pclose" class="link" type="button" hidden>Close</button>
+      </div>
+      <p id="last"></p>
+    </div>
+  </div>
+</div></section>
+
+<section id="check" hidden><h2>Are you still paying for these?</h2><p class="why">They’re not in your total until you say.</p><ul id="lcheck"></ul></section>
+<section id="cal" hidden><h2>Next five weeks</h2><div id="days"></div><p id="undated" hidden></p></section>
+<section id="old"><div id="ended" hidden><details id="dend"><summary id="hend">Ended</summary><ul class="old" id="lended"></ul></details></div>
+<div id="gone" hidden><details id="dgone"><summary id="hgone">Removed</summary><p class="why">Scans leave these out. Tap one to put it back.</p><ul class="old" id="lgone"></ul></details></div></section>
+</main>
+
+<footer><div>
+  <p id="boxes"></p>
+  <p>Subscriptions that never send an email to one of these inboxes, such as some billed by your bank or phone, need adding yourself. The scan uses fixed rules, so check what it finds.</p>
+  <p>Your emails are read on this device and aren’t sent to anyone. Your list is saved only in this browser, so keep a backup.</p>
+  <div class="acts" style="margin-top:14px"><button id="bsave" type="button" style="box-shadow:inset 0 0 0 2px">Save a backup</button><button id="bload" type="button" style="box-shadow:inset 0 0 0 2px">Load a backup</button></div><input id="bfile" type="file" accept=".json,application/json" hidden>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="ftitle"><form id="form" novalidate>
+  <h2 id="ftitle" tabindex="-1" style="outline:0">Add a subscription</h2>
+  <div id="pv" aria-hidden="true"></div>
+  <label for="fname">Name<input id="fname" maxlength="60" autocomplete="off"></label>
+  <div class="two">
+    <label for="famount">Price<input id="famount" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+    <label for="fcur">Currency<select id="fcur"></select></label>
+  </div>
+  <div class="two">
+    <label for="fcycle">You pay every<select id="fcycle"></select></label>
+    <label for="fstatus">Status<select id="fstatus"><option value="active">Paying</option><option value="check">Not sure</option><option value="ended">Ended</option></select></label>
+  </div>
+  <label for="fdate"><span id="fdatel">Next payment (optional)</span><input id="fdate" type="date"></label>
+  <label for="fnote">Note (optional)<textarea id="fnote" maxlength="300"></textarea></label>
+  <p id="src" hidden></p>
+  <p id="err" role="alert" hidden></p>
+  <div class="end"><button id="save" type="submit">Save</button><button id="cancel" type="button">Cancel</button><button id="remove" type="button" hidden>Remove</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="tundo" type="button">Undo</button></div>
+
+<script src="config.js"></script><script src="gmail.js"></script><script src="rules.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const CYC={week:['week',52/12,7],fortnight:['2 weeks',26/12,14],fourweeks:['4 weeks',13/12,28],month:['month',1,0,1],twomonths:['2 months',1/2,0,2],quarter:['3 months',1/3,0,3],halfyear:['6 months',1/6,0,6],year:['year',1/12,0,12]};
+const CUR=['GBP','EUR','USD','AUD','CAD','CHF','INR','JPY','NZD','PLN','SEK'];
+let SERVERS=[]; // one connector name per Gmail account, spelled as in the owner's connectors; each must also be declared for this page
+let subs=[],settings={},store=null,setDoc=null,loaded=false,q='',sort='cost',editing=null,scanning=null,toastTimer=0;
+
+/* ---------- small helpers ---------- */
+const el=(tag,props,...kids)=>{const e=document.createElement(tag);for(const k in props||{}){if(k==='on')e.onclick=props.on;else if(k in e)e[k]=props[k];else e.setAttribute(k,props[k])}e.append(...kids.filter(k=>k!=null&&k!==''));return e};
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const day=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const nice=s=>{const d=typeof s==='string'?day(s):s;return d?d.toLocaleDateString('en-GB',d.getFullYear()===new Date().getFullYear()?{day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'}):''};
+const money=(n,c)=>{try{return new Intl.NumberFormat('en-GB',{style:'currency',currency:c||'GBP'}).format(n)}catch{return n.toFixed(2)+' '+c}};
+const monthly=s=>s.amount==null?null:s.amount*(CYC[s.cycle]||CYC.month)[1];
+const norm=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const inbox=u=>{const m=/[?&]authuser=([^#&]+@[^#&]+)/.exec(u||'');try{return m?decodeURIComponent(m[1]).toLowerCase():''}catch{return ''}};
+const boxOf=s=>s.account||inbox(s.evidence?.url);
+const httpsUrl=u=>/^https:\/\//.test(u||'')?u:'';
+const later=(d,s,n)=>{const c=CYC[s.cycle]||CYC.month,dom=d.getDate();if(c[2])return new Date(d.getFullYear(),d.getMonth(),dom+c[2]*n);const y=d.getFullYear(),m=d.getMonth()+c[3]*n;return new Date(y,m,Math.min(dom,new Date(y,m+1,0).getDate()))};
+function nextDue(s){ // rolls a past date forward by whole periods
+  const d=day(s.nextDate);if(!d||s.status!=='active')return d;const t=today();let r=d,n=0;while(r<t&&n<600)r=later(d,s,++n);return r}
+function sums(list){const t={};for(const s of list){const m=monthly(s);if(m!=null)t[s.currency]=(t[s.currency]||0)+m}return Object.entries(t).sort((a,b)=>b[1]-a[1])}
+const sumText=(t,k=1)=>t.map(([c,n])=>money(n*k,c)).join(' + ');
+
+/* ---------- card colours and pictures ---------- */
+const P=d=>`<path d="${d}"/>`;
+const ICON={
+  spark:'<path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+  gym:P('M1 9h3v6H1zM4.5 5.5h4v13h-4zM8.5 10.5h7v3h-7zM15.5 5.5h4v13h-4zM20 9h3v6h-3z'),
+  bars:P('M2 16h4v6H2zM7.5 12h4v10h-4zM13 7h4v15h-4zM18.5 2h4v20h-4z'),
+  note:P('M9 4l12-2v14.5a3.5 3.5 0 1 1-3-3.46V7l-6 1v10.5a3.5 3.5 0 1 1-3-3.46z'),
+  play:P('M5 2.5v19L22 12z'),
+  pawn:P('M12 1.5a4.5 4.5 0 0 1 2.8 8.2H17v2.6h-2.6c.2 3 1.2 5 3.1 6.7h-11c1.9-1.7 2.9-3.7 3.1-6.7H7V9.7h2.2A4.5 4.5 0 0 1 12 1.5zM5 20h14v2.5H5z'),
+  chat:P('M4 2.5h16a2 2 0 0 1 2 2v11.5a2 2 0 0 1-2 2h-8l-6 5v-5H4a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2z'),
+  pen:P('M2.5 21.5 4 15 15.5 3.5 20.5 8.5 9 20zM17 2l2-1 4 4-1 2z'),
+  pad:'<path fill-rule="evenodd" d="M7 6h10a6 6 0 0 1 5.9 7l-.7 4.2a3 3 0 0 1-5.3 1.3L15 16H9l-1.9 2.5a3 3 0 0 1-5.3-1.3L1.1 13A6 6 0 0 1 7 6zM6.5 8.5v2h-2v2h2v2h2v-2h2v-2h-2v-2zM16.5 9.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>',
+  bag:'<path fill-rule="evenodd" d="M7 8V7a5 5 0 0 1 10 0v1h4l-1 14H4L3 8zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/>',
+  drop:P('M12 1.5s8 8.5 8 13.5a8 8 0 0 1-16 0c0-5 8-13.5 8-13.5z'),
+  cloud:P('M7 20a5.5 5.5 0 0 1-.8-10.9A6.5 6.5 0 0 1 18.6 10 5 5 0 0 1 18 20z'),
+  loop:'<path d="M20 12a8 8 0 0 1-14.5 4.6M4 12a8 8 0 0 1 14.5-4.6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M21 2v7h-7zM3 22v-7h7z"/>'};
+const KIND=[ // words in the name, card colour, text colour, picture
+  [/claude|anthropic/i,'#e8835d','#2a0e04','spark'],[/gym|fitness|yoga|strava/i,'#17b8a8','#01221f','gym'],[/chess/i,'#96b94f','#16230a','pawn'],
+  [/capcut|canva|adobe|fabrica|design|photo|figma/i,'#5cc3f5','#04243a','pen'],[/roblox|xbox|playstation|nintendo|game|discord|minecraft/i,'#ff7f45','#2b0d00','pad'],
+  [/three|mobile|phone|\bsim\b|vodafone|\bee\b|\bo2\b|giffgaff|voxi|lebara|smarty|broadband|virgin|\bbt\b/i,'#3a55ee','#ffffff','bars'],
+  [/spotify|music|audible|tidal|deezer/i,'#3fc873','#03240f','note'],[/netflix|prime|disney|youtube|\btv\b|crunchyroll|paramount|video/i,'#c91f35','#ffffff','play'],
+  [/gpt|chat|\bai\b|copilot|gemini|perplexity/i,'#ff8fbd','#3a0620','chat'],[/deliveroo|uber|food|fresh|gousto|box/i,'#7fdccb','#03302a','bag'],
+  [/acne|skin|health|dent|insur|medic/i,'#ffa9ae','#3b060c','drop'],[/cloud|drive|dropbox|storage/i,'#a9dcff','#04243a','cloud']];
+const REST=[['#ff8fbd','#3a0620'],['#5cc3f5','#04243a'],['#3a55ee','#ffffff'],['#ff7f45','#2b0d00'],['#7fdccb','#03302a'],['#c91f35','#ffffff']];
+const look=n=>{const k=KIND.find(k=>k[0].test(n));if(k)return {c:k[1],k:k[2],ic:k[3]};let h=0;for(const x of norm(n))h=(h*31+x.codePointAt(0))>>>0;const r=REST[h%REST.length];return {c:r[0],k:r[1],ic:'loop'}};
+const alt=o=>({...o,c:`color-mix(in oklab,${o.c},${o.k==='#ffffff'?'#0b1240':'#fff'} 30%)`}); // the second card of a colour gets its own shade
+let tones=new Map,openId=null;
+const toneOf=s=>tones.get(s.id)||look(s.name||'');
+const paint=(e,o)=>{e.style.setProperty('--c',o.c);e.style.setProperty('--k',o.k);return e};
+const pic=(cls,o)=>el('span',{className:cls,'aria-hidden':'true',innerHTML:`<svg viewBox="0 0 24 24" fill="currentColor">${ICON[o.ic]}</svg>`});
+const split=s=>{const m=/^(.+) \(([^()]+)\)$/.exec(s.name||''),who=boxOf(s).split('@')[0];return m&&who&&m[2]===who?[m[1],who]:[s.name,'']}; // “Example Music (sam)” shows as two lines
+
+/* ---------- drawing ---------- */
+function render(){
+  const live=subs.filter(s=>!s.removed),act=live.filter(s=>s.status==='active'),chk=live.filter(s=>s.status==='check'),end=live.filter(s=>s.status==='ended'),gone=subs.filter(s=>s.removed);
+  if(loaded){
+    const t=sums(act),big=$('total');big.replaceChildren(t.length?money(t[0][1],t[0][0]):money(0,'GBP'));
+    for(const x of t.slice(1))big.append(el('small',{},'+ '+money(x[1],x[0])));
+    $('per').textContent=act.length?`a month, or ${sumText(t,12)} a year`:'a month';
+    const n=chk.filter(s=>s.amount!=null);
+    $('more').textContent=n.length?`${sumText(sums(n))} more a month if you’re still paying for ${n.length===1?n[0].name:`the ${n.length} below`}.`:'';$('more').hidden=!n.length;
+    const ad=Object.values(settings.accounts||{});$('boxes').textContent=ad.length?`Scanned so far: ${ad.join(', ')}. To scan another Gmail, tap “Scan a Gmail” and pick it.`:'You can scan as many Gmail accounts as you like, one at a time.';
+    $('last').textContent=settings.lastScanAt?`Last scanned ${nice(new Date(settings.lastScanAt))}`:'Not scanned yet';
+  }
+  const hit=s=>!q||norm(s.name+' '+(s.note||'')).includes(norm(q));
+  const by={cost:(a,b)=>(monthly(b)??-1)-(monthly(a)??-1),next:(a,b)=>(nextDue(a)??8e15)-(nextDue(b)??8e15),name:(a,b)=>a.name.localeCompare(b.name)}[sort];
+  tones=new Map;const used={};for(const s of [...act].sort((a,b)=>(a.createdAt||'').localeCompare(b.createdAt||'')||a.id.localeCompare(b.id))){const o=look(s.name),n=used[o.c]=(used[o.c]||0)+1;tones.set(s.id,n%2?o:alt(o))}
+  const focus=document.activeElement?.id;
+  const fill=(id,list,make)=>{const f=list.filter(hit).sort(id==='lended'&&sort!=='name'?(a,b)=>(b.endDate||'').localeCompare(a.endDate||''):by);$(id).replaceChildren(...f.map(make));return f.length};
+  const na=fill('lactive',act,card),nc=fill('lcheck',chk,card),ne=fill('lended',end,past),ng=fill('lgone',gone,past);
+  if(na)requestAnimationFrame(()=>setTimeout(()=>$('lactive').classList.add('still'),900)); // the cards slide in once, not on every change
+  $('tools').hidden=!loaded||subs.length<4;
+  $('check').hidden=!nc;$('ended').hidden=!ne;$('gone').hidden=!ng;$('old').hidden=!ne&&!ng;
+  $('hend').firstChild.data=`Ended (${ne})`;$('hgone').firstChild.data=`Removed (${ng})`;
+  if(q&&(ne||ng)&&!na&&!nc){$('dend').open=!!ne;$('dgone').open=!!ng}
+  $('none').hidden=!!na||!loaded;$('none').textContent=q?`Nothing you’re paying for matches “${q}”.`:subs.length?'Nothing in here right now.':'Your list is empty. Tap “Scan a Gmail” and every subscription found in your billing emails goes in by itself.';
+  calendar(act);
+  if(focus&&document.activeElement?.id!==focus)$(focus)?.focus({preventScroll:true});
+}
+function calendar(act){ // this week and the four after it
+  const t=today(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate()-(t.getDay()+6)%7),at=i=>new Date(a.getFullYear(),a.getMonth(),a.getDate()+i),last=at(34),on={};
+  for(const s of act){const d=nextDue(s);if(d)for(let n=0;n<6;n++){const x=later(d,s,n);if(x>last)break;(on[iso(x)]??=[]).push(s)}}
+  $('cal').hidden=!loaded||!!q||!Object.keys(on).length;
+  $('days').replaceChildren(...['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>el('span',{'aria-hidden':'true'},d)),...Array.from({length:35},(_,i)=>{
+    const d=at(i),l=on[iso(d)],num=d.getDate()+(i===0||d.getDate()===1?' '+d.toLocaleDateString('en-GB',{month:'short'}).slice(0,3):'');
+    if(!l)return el('div',{className:d<t?'past':+d===+t?'now':''},num);
+    const m=sums(l.map(s=>({...s,cycle:'month'})))[0],p=m?(m[1]>=100?money(m[1],m[0]).replace(/\.\d+$/,''):money(m[1],m[0])):'';
+    return paint(el('button',{type:'button',id:'d-'+iso(d),'aria-label':`${nice(d)}: ${l.map(s=>s.name+(s.amount!=null?' '+money(s.amount,s.currency):'')).join(', ')}`,on:()=>{openId=l[0].id;render();$('r-'+openId)?.scrollIntoView({block:'center',behavior:'smooth'})}},num,el('b',{},p)),toneOf(l[0]))}));
+  const no=act.filter(s=>!nextDue(s)).map(s=>s.name);
+  $('undated').hidden=!no.length;$('undated').textContent=no.length?`Not shown, because no payment date was found: ${no.join('; ')}. Tap the card, then Edit, to add one.`:'';
+}
+function face(s,tap){ // the top of a card: picture, name, price
+  const m=monthly(s),c=CYC[s.cycle]||CYC.month,d=nextDue(s),[name,who]=split(s),sub=[];
+  if(who)sub.push(who);
+  if(d&&s.status==='active')sub.push(`Next ${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`);
+  const every=s.amount!=null&&s.cycle!=='month'?`${money(s.amount,s.currency)} every ${c[0]}`.replace('every year','a year').replace('every week','a week'):'';
+  if(every)sub.push(every);
+  const open=openId===s.id;
+  return el(tap?'button':'div',{className:'row',...(tap?{type:'button',id:'r-'+s.id,on:tap}:{}),...(tap&&s.status==='active'?{'aria-expanded':String(open)}:{})},pic('ic',toneOf(s)),
+    el('span',{className:'tx'},el('b',{},name),sub.length?el('i',{},sub.join(' · ')):s.note&&s.status==='active'&&!open?el('i',{className:'one'},s.note.split(/(?<=\.) /)[0]):null),
+    el('span',{className:'amt num'+(m==null?' no':'')},m==null?'No price':money(m,s.currency),el('i',{},m==null?'':'a month')))}
+function card(s,i){
+  const act=s.status==='active',o=toneOf(s),li=paint(el('li',{className:'card'},pic('art',o),face(s,()=>{if(!act)return openForm(s);openId=openId===s.id?null:s.id;render()})),o);li.style.setProperty('--i',i);
+  if(act&&openId!==s.id)return li;
+  const b=el('div',{className:'body'},s.note?el('p',{},s.note):null);
+  if(act){const p=source(s);if(p)b.append(p);b.append(el('div',{className:'do'},el('button',{type:'button',id:'e-'+s.id,on:()=>openForm(s)},'Edit'),el('button',{type:'button',id:'n-'+s.id,on:()=>answer(s,'ended')},'It’s ended')))}
+  else b.append(el('div',{className:'do'},el('button',{type:'button',id:'y-'+s.id,on:()=>answer(s,'active')},'Yes, still paying'),el('button',{type:'button',id:'n-'+s.id,on:()=>answer(s,'ended')},'No, it’s ended')));
+  li.append(b);return li}
+function past(s){ // ended and removed ones: a small card, cut in two
+  const o=look(s.name),m=monthly(s),cut=paint(el('span',{className:'cut','aria-hidden':'true',innerHTML:`<u></u><u></u>`}),o);
+  for(const u of cut.children)u.innerHTML=`<svg viewBox="0 0 24 24" fill="currentColor">${ICON[o.ic]}</svg>`;
+  const [name,who]=split(s),line=[who,s.removed?'Tap to put back':s.endDate?`Ended ${nice(s.endDate)}`:'Ended'].filter(Boolean).join(' · ');
+  return el('li',{},el('button',{type:'button',className:'row',id:'r-'+s.id,on:()=>s.removed?restore(s):openForm(s)},cut,el('span',{className:'tx'},el('b',{},name),el('i',{},line),s.note&&!s.removed?el('i',{},s.note):null),
+    el('span',{className:'amt num'+(m==null?' no':'')},m==null?'No price':money(m,s.currency),el('i',{},m==null?'':'a month'))))}
+function source(s){const ev=s?.evidence;if(!ev)return null;const u=httpsUrl(ev.url),t=ev.subject||'Billing email';
+  return el('p',{},`From the email of ${nice(ev.date)}${boxOf(s)?` to ${boxOf(s)}`:''}: `,u?el('a',{href:u,target:'_blank',rel:'noopener'},t):t)}
+function toast(msg,undo){clearTimeout(toastTimer);$('tmsg').textContent=msg;$('tundo').hidden=!undo;$('tundo').onclick=()=>{$('toast').hidden=true;undo()};$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,undo?9000:6000)}
+
+/* ---------- saving ---------- */
+const FIELDS=['name','amount','currency','cycle','status','nextDate','endDate','note','source','evidence','account','editedAt','removed','createdAt'];
+const body=s=>{const o={};for(const k of FIELDS)if(s[k]!==undefined)o[k]=s[k];return JSON.parse(JSON.stringify(o))};
+const chain={}; // one write at a time per document
+const queue=(id,fn)=>chain[id]=(chain[id]||Promise.resolve()).catch(()=>{}).then(fn);
+const saveFail=e=>{toast(e?.code==='quota_exceeded'?'Your list is full, so that wasn’t saved.':'That couldn’t be saved. Check your connection and try again.')};
+async function put(s){const i=subs.findIndex(x=>x.id===s.id),old=i<0?null:subs[i];if(i<0)subs.push(s);else subs[i]=s;render();
+  try{await queue(s.id,()=>store.doc(s.id).set(body(s)));return true}catch(e){const j=subs.findIndex(x=>x.id===s.id);if(j>=0){if(old)subs[j]=old;else subs.splice(j,1)}render();saveFail(e);return false}}
+async function drop(s){subs=subs.filter(x=>x.id!==s.id);render();try{await queue(s.id,()=>store.doc(s.id).delete())}catch(e){subs.push(s);render();saveFail(e)}}
+const saveSettings=p=>{settings={...settings,...p};render();return queue('_settings',()=>setDoc.set(JSON.parse(JSON.stringify(settings)))).catch(saveFail)};
+const now=()=>new Date().toISOString();
+async function answer(s,status){const n={...s,status,editedAt:now(),note:''};if(status==='ended'){n.endDate=iso(today());n.nextDate=null}
+  if(await put(n))toast(status==='active'?`${s.name} added to your total`:`${s.name} moved to Ended`,()=>put(s))}
+async function restore(s){if(await put({...s,removed:false}))toast(`${s.name} is back on your list`,()=>put(s))}
+
+/* ---------- add and edit ---------- */
+for(const k in CYC)$('fcycle').append(new Option(CYC[k][0],k));
+for(const c of CUR)$('fcur').append(new Option(c,c));
+const readAmount=()=>{const v=$('famount').value.trim().replace(/[£$€\s]/g,'').replace(/,(?=\d{3}(\D|$))/g,'').replace(',','.');return v===''?null:/^\d+(\.\d+)?$/.test(v)?+(+v).toFixed(2):NaN};
+function formLive(){const a=readAmount(),st=$('fstatus').value,name=$('fname').value.trim(),v={id:'',name:name||'Name',amount:a>0?a:null,currency:$('fcur').value,cycle:$('fcycle').value,status:st,nextDate:st==='ended'?null:$('fdate').value||null,account:editing?boxOf(editing):''},o=editing&&editing.name===name?toneOf(editing):look(v.name);
+  tones.set('',o);$('pv').replaceChildren(paint(el('div',{className:'card'},pic('art',o),face(v)),o));$('fdatel').textContent=st==='ended'?'Ended on (optional)':'Next payment (optional)'}
+function openForm(s,vals){editing=s||null;const v=vals||s||{};
+  $('ftitle').textContent=s?'Edit subscription':'Add a subscription';$('fname').value=v.name||'';$('famount').value=vals?vals.amount:v.amount!=null?v.amount.toFixed(2):'';
+  const cur=v.currency||'GBP';if(![...$('fcur').options].some(o=>o.value===cur))$('fcur').append(new Option(cur,cur));$('fcur').value=cur;
+  $('fcycle').value=v.cycle||'month';$('fstatus').value=v.status||'active';
+  $('fdate').value=vals?vals.date:(v.status==='ended'?v.endDate:v.nextDate&&iso(nextDue(v)))||'';$('fnote').value=v.note||'';
+  const src=source(s);$('src').hidden=!src;$('src').replaceChildren(...(src?src.childNodes:[]));
+  $('err').hidden=true;$('remove').hidden=!s;formLive();if(!$('dlg').open)$('dlg').showModal();if(s)$('ftitle').focus()}
+const formVals=()=>({name:$('fname').value,amount:$('famount').value,currency:$('fcur').value,cycle:$('fcycle').value,status:$('fstatus').value,date:$('fdate').value,note:$('fnote').value});
+$('form').oninput=()=>{$('err').hidden=true;formLive()};
+$('cancel').onclick=()=>$('dlg').close();
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('add').onclick=()=>openForm(null);
+$('form').onsubmit=async e=>{e.preventDefault();const f=formVals(),name=f.name.trim(),a=readAmount();
+  const bad=!name?['fname','Give it a name.']:Number.isNaN(a)?['famount','The price needs to be a number, like 9.99.']:a==null&&f.status==='active'?['famount','Add the price, so it counts in your total.']:null;
+  if(bad){$('err').textContent=bad[1];$('err').hidden=false;$(bad[0]).focus();return}
+  const old=editing,ended=f.status==='ended';
+  const s={...(old||{id:store.doc().id,source:'manual',createdAt:now()}),name,amount:a,currency:f.currency,cycle:f.cycle,status:f.status,note:f.note.trim(),editedAt:now(),nextDate:ended?null:f.date||null,endDate:ended?f.date||iso(today()):null};
+  $('dlg').close();if(await put(s))toast(old?`${name} saved`:`${name} added`,()=>old?put(old):drop(s))};
+$('remove').onclick=async()=>{const s=editing;$('dlg').close();if(await put({...s,removed:true}))toast(`${s.name} removed`,()=>put(s))};
+$('q').oninput=e=>{q=e.target.value.trim();render()};
+$('sort').onchange=e=>{sort=e.target.value;render()};
+$('bsave').onclick=()=>{const u=URL.createObjectURL(new Blob([backup.save()],{type:'application/json'}));el('a',{href:u,download:'subscriptions-backup.json'}).click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+$('bload').onclick=()=>$('bfile').click();
+$('bfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{backup.load(await f.text());toast('Backup loaded')}catch{toast('That file isn’t a backup from this app.')}};
+
+/* ---------- the email scan ---------- */
+const QUERIES=[
+  'subject:(receipt OR invoice) -category:promotions newer_than:13m',
+  'subject:(subscription OR membership OR renewal OR renews OR renewed OR trial) newer_than:13m',
+  'subject:(payment OR "direct debit" OR "your bill" OR "your plan" OR "free trial" OR "trial ends") -category:promotions newer_than:13m',
+  '("direct debit" OR "next billing date" OR "auto-renews" OR "automatically renew" OR "renews on" OR "billing period" OR "monthly plan" OR "will renew on" OR "automatically be charged") -category:promotions newer_than:13m',
+  'from:(stripe.com OR email.apple.com OR googleplay-noreply@google.com OR paypal OR paddle.com OR gocardless.com) newer_than:13m',
+  'subject:(cancelled OR canceled OR cancellation OR "will not renew" OR "has ended" OR expired OR refund OR refunded) -category:promotions newer_than:13m'];
+const BODY=3; // this search matches words inside the email, so its hits count even when the subject and preview say nothing about money
+const BILL=/receipt|invoice|subscri|member|renew|payment|paid|direct debit|\bbill|billing|\btrial|refund|cancel|charged|your plan|£|\$\d|€/i;
+const STRONG=/receipt|invoice|payment|direct debit|refund|cancel|renew|charged|trial|(£|\$|€)\s?\d/i;
+const SHARED=/stripe|paypal|apple\.com|google|paddle|gocardless/i;
+const AMT=/(?:£|\$|€|\b(?:GBP|USD|EUR)\s?)\s?\d[\d,]*(?:\.\d\d)?|\b\d+\.\d\d\s?(?:GBP|USD|EUR)\b/;
+const stopped=()=>({code:'cancelled'});
+const payload=r=>{if(r?.payload&&typeof r.payload==='object')return r.payload;for(const b of r?.content||[])if(b.type==='text')try{return JSON.parse(b.text)}catch{}return {}};
+async function call(mcp,server,tool,input,sig){for(let i=0;;i++){if(sig.aborted)throw stopped();try{return payload(await mcp.callTool(server,tool,input))}catch(e){if(i||!e?.retryable)throw e;await new Promise(r=>setTimeout(r,e.retryAfterMs||900+Math.random()*900))}}}
+async function pool(items,n,fn){let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;await fn(items[k],k)}}))}
+const ENT={amp:'&',lt:'<',gt:'>',quot:'"',nbsp:' ',pound:'£',euro:'€','#39':"'",'#163':'£','#8364':'€'};
+const clean=t=>String(t||'').replace(/&(#?\w{2,6});/g,(a,k)=>ENT[k]??a).replace(/https?:\/\/\S+/g,'').replace(/[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,'').replace(/[\u00a0\u2000-\u200a\u202f\u3000]/g,' ').replace(/\(\s*\)|\[\s*\]|<\s*>/g,'').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,'\n').trim();
+function excerpt(t){let o=t.slice(0,1700);if(t.length<=1700)return o;const re=new RegExp(AMT.source,'g');re.lastIndex=1700;let m,n=0,last=0;while((m=re.exec(t))&&n<5){if(m.index<last)continue;o+='\n…'+t.slice(Math.max(1700,m.index-160),m.index+130);last=m.index+130;n++}return o}
+function choose(msgs){ // newest billing emails from each sender in each inbox, a few more where one address bills for many companies
+  const g={};for(const m of msgs){const t=m.subject+' '+m.snippet;if(!m.hit&&(!BILL.test(t)||(m.promo&&!STRONG.test(m.subject))))continue;(g[m.server+'|'+m.from]??=[]).push(m)}
+  const out=[];for(const k in g){const l=g[k].sort((a,b)=>b.date.localeCompare(a.date)),st=l.filter(m=>m.hit||STRONG.test(m.subject+' '+m.snippet));out.push(...(st.length?st:l).slice(0,SHARED.test(k)?10:3).map((m,i)=>({m,r:i+(st.length?0:3)})))}
+  out.sort((a,b)=>a.r-b.r||b.m.date.localeCompare(a.m.date));
+  const n={},first=out.filter(x=>(n[x.m.server]=(n[x.m.server]||0)+1)<=20); // every inbox gets its share before a busy one takes the rest
+  return [...first,...out.filter(x=>!first.includes(x))].slice(0,100).map(x=>x.m)}
+let pdfLib;
+const loadPdf=()=>pdfLib??=new Promise((ok,no)=>{const s=el('script',{src:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'});s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(pdfjsLib)};s.onerror=no;document.head.append(s)});
+async function pdfText(mcp,m,name,sig){const p=await call(mcp,m.server,'download_gmail_attachment',{messageId:m.id,filename:name},sig);if(!p.content)return '';const lib=await loadPdf(),doc=await lib.getDocument({data:Uint8Array.from(atob(p.content),c=>c.charCodeAt(0)),isEvalSupported:false}).promise;let t='';for(let i=1;i<=Math.min(2,doc.numPages);i++)t+=(await (await doc.getPage(i)).getTextContent()).items.map(x=>x.str).join(' ')+'\n';return clean(t).slice(0,1800)}
+const limit=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:'timeout'}),ms))]);
+const okDate=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&!isNaN(day(v))?v:null;
+function check(x,mail){ // nothing Claude returns is trusted until it passes here
+  if(!x||typeof x!=='object')return null;const name=clean(x.name).replace(/\s+/g,' ').slice(0,60),m=mail[x.email];if(!name||!m)return null;
+  const a=x.amount==null||x.amount===''?null:+x.amount,ok=a==null||(a>=0&&a<1e5);if(!ok)return null;
+  let status=['active','check','ended'].includes(x.status)?x.status:'check';if(a==null&&status==='active')status='check';
+  return {id:typeof x.id==='string'?x.id:null,name,amount:a==null?null:+a.toFixed(2),currency:/^[A-Z]{3}$/.test(x.currency)?x.currency:'GBP',cycle:Object.hasOwn(CYC,x.cycle)?x.cycle:'month',status,nextDate:status==='ended'?null:okDate(x.nextDate),endDate:status==='ended'?okDate(x.endDate)||m.date.slice(0,10):null,note:clean(x.note).replace(/\s+/g,' ').slice(0,220),account:m.account,evidence:{date:m.date.slice(0,10),at:m.date,subject:m.subject.slice(0,160),url:httpsUrl(m.url),messageId:m.id}}}
+function merge(found){ // the newest information wins; removed ones stay removed; your own names are kept
+  const out=[],used=new Set,own=f=>`${f.name} (${f.account.split('@')[0]})`;for(const f of found){
+    const live=subs.filter(s=>!used.has(s.id)),same=live.filter(s=>[norm(f.name),norm(own(f))].includes(norm(s.name))&&(!boxOf(s)||boxOf(s)===f.account));
+    const old=live.find(s=>s.id===f.id)||same.find(s=>s.status!=='ended')||same[0];
+    const {id,...v}=f;
+    if(!old){ // the same service in two inboxes gets the inbox in its name
+      if(found.some(g=>g.account!==f.account&&norm(g.name)===norm(f.name))||subs.some(s=>!s.removed&&norm(s.name)===norm(f.name)))v.name=own(f).slice(0,60);
+      out.push({next:{...v,id:store.doc().id,source:'scan',createdAt:now()}});continue}
+    used.add(old.id);if(old.removed)continue;
+    const seen=[old.evidence?.at||old.evidence?.date||'',old.editedAt||''].sort().pop();if(v.evidence.at<=seen||v.evidence.date===seen.slice(0,10))continue;
+    const next={...old,...v,name:old.name,amount:v.amount??old.amount,currency:v.amount==null?old.currency:v.currency,cycle:v.amount==null?old.cycle:v.cycle};
+    if(next.status==='check'&&v.amount==null&&old.amount!=null&&old.status==='active'&&f.status!=='ended')next.status=old.status;
+    out.push({old,next})}
+  return out}
+const word={active:'paying',check:'to check',ended:'ended'};
+function describe({old,next}){const p=next.amount==null?'price not found':`${money(next.amount,next.currency)} every ${CYC[next.cycle][0]}`;
+  if(!old)return `Added ${next.name}: ${p}, ${word[next.status]}`;const d=[];
+  if(old.amount!==next.amount||old.currency!==next.currency||old.cycle!==next.cycle)d.push(`price now ${p}`);if(old.status!==next.status)d.push(`now ${word[next.status]}`);
+  return `Updated ${next.name}${d.length?': '+d.join(', '):''}`}
+const GONE=['needs_reauth','server_not_connected','server_not_found','selection_required','not_in_manifest','blocked_by_policy','consent_required','approval_required']; // this account can’t be read; the others still can
+const FATAL=['cancelled','held_export','not_granted','capability_disabled','capability_removed','user_changed','session_expired'];
+const SKIP={needs_reauth:'needs signing in again, under Connectors in your Claude settings',server_not_connected:'isn’t connected to your Claude account',server_not_found:'isn’t connected to your Claude account',selection_required:'wasn’t picked when Claude asked which Gmail to use',not_in_manifest:'wasn’t allowed for this app',consent_required:'wasn’t allowed for this app',approval_required:'wasn’t allowed for this app',blocked_by_policy:'is switched off for this app in your Claude settings'};
+const WHY={needs_reauth:'The Google sign-in ran out. Tap “Scan a Gmail” to sign in again.',blocked_by_policy:'Google didn’t allow this. The Gmail API may be switched off for this site, or permission wasn’t given.',server_unavailable:'Gmail didn’t answer. Try again in a few minutes.'};
+function panel(title,text,pct,items=[]){$('panel').hidden=false;$('ptitle').textContent=title;$('ptext').textContent=text||'';$('ptext').hidden=!text;$('pbar').hidden=pct==null;if(pct!=null)$('pbar').value=pct;$('plist').replaceChildren(...items.map(t=>el('li',{},t)));$('pstop').hidden=pct==null;$('pclose').hidden=pct!=null;$('pundo').hidden=true}
+async function scan(){
+  if(scanning||!store)return;const ctl=scanning=new AbortController,sig=ctl.signal;$('scan').disabled=true;$('scan').textContent='Scanning…';
+  const step=(...a)=>{if(scanning===ctl&&!sig.aborted)panel(...a)}; // a reply that lands after Stop or an error must not redraw the panel
+  try{
+    panel('Looking through your emails','Reading them on this device. Keep this page open.',3);
+    const mcp=await claude.use('mcp');SERVERS=[await gmail.whoami()];
+    const by=new Map,box={...settings.accounts},bad={},fails={},total=SERVERS.length*QUERIES.length;let done=0;
+    const find=async(server,k)=>{let token,size=25;for(let p=0;p<3;){let r;
+      try{r=await call(mcp,server,'search_threads',{query:QUERIES[k],pageSize:size,...(token?{pageToken:token}:{})},sig)}catch(e){if(e?.code==='response_too_large'&&size>8){size=8;continue}throw e}
+      for(const t of r.threads||[])for(const m of t.messages||[])if(m.id&&m.date&&!(m.labelIds||[]).includes('SENT')){
+        const key=server+':'+m.id,url=m.viewUrl||t.viewUrl||'',at=inbox(url);if(at)box[server]=at;
+        by.set(key,{id:m.id,server,hit:k===BODY||!!by.get(key)?.hit,date:String(m.date),from:clean(((Array.isArray(m.addressDisplayNames)?m.addressDisplayNames:[]).find(a=>a.emailAddress===m.sender)?.displayName||'')+' '+(m.sender||'')).slice(0,120),subject:clean(m.subject).slice(0,200),snippet:clean(m.snippet).slice(0,260),url,promo:(m.labelIds||[]).includes('CATEGORY_PROMOTIONS')})}
+      p++;token=r.nextPageToken;if(!token)break}};
+    const look=async(s,k)=>{if(!bad[s])try{await find(s,k)}catch(e){if(sig.aborted||FATAL.includes(e?.code))throw e;(fails[s]??=[]).push(e);if(GONE.includes(e?.code)||fails[s].length===QUERIES.length)bad[s]=e}
+      done++;step('Looking through your emails',`${by.size} possible billing emails so far`,5+Math.round(done/total*31))};
+    for(const s of SERVERS)await look(s,0); // the first call to each account asks for permission, so these go one at a time
+    await pool(SERVERS.flatMap(s=>QUERIES.slice(1).map((_,i)=>[s,i+1])),4,([s,k])=>look(s,k));
+    const good=SERVERS.filter(s=>!bad[s]);if(!good.length)throw bad[SERVERS[0]];
+    const all=[...by.values()].filter(m=>m.hit||BILL.test(m.subject+' '+m.snippet)).sort((a,b)=>b.date.localeCompare(a.date));all.forEach((m,i)=>{m.n=i+1;m.account=box[m.server]||m.server});
+    const read=choose(all);let n=0,unread=0;
+    await pool(read,5,async m=>{try{if(bad[m.server])throw bad[m.server];const r=await call(mcp,m.server,'get_message',{messageId:m.id},sig),t=clean(r.plaintextBody);m.text=excerpt(t)||m.snippet;m.url=r.viewUrl||m.url;
+        const pdf=(r.attachments||[]).find(a=>/pdf/i.test(a.mimeType+' '+a.filename));if(pdf&&!AMT.test(t))try{m.text+='\nAttached PDF: '+await limit(pdfText(mcp,m,pdf.filename,sig),20000)}catch(e){if(sig.aborted)throw stopped()}
+      }catch(e){if(sig.aborted||FATAL.includes(e?.code))throw e;if(GONE.includes(e?.code))bad[m.server]=e;m.text=m.snippet;unread++}
+      n++;step('Reading your billing emails',`${n} of ${read.length}`,38+Math.round(n/read.length*32))});
+    if(sig.aborted)throw stopped();
+    let changes=[];
+    if(all.length){
+      panel('Working out what you pay for','Almost done.',74);
+      const list=findSubscriptions(all);
+      const mail=Object.fromEntries(all.map(m=>[m.n,m]));changes=merge(list.map(x=>check(x,mail)).filter(Boolean))}
+    const saved=[];for(const c of changes)if(await put(c.next))saved.push(c);
+    await saveSettings({lastScanAt:now(),accounts:box});
+    const added=saved.filter(c=>!c.old).length,up=saved.length-added,part=unread||good.some(s=>fails[s])?' Some emails couldn’t be opened, so a later scan may find more.':'',ok=SERVERS.filter(s=>!bad[s]).length;
+    const missed=SERVERS.filter(s=>bad[s]).map(s=>`Not read: ${box[s]||s} ${SKIP[bad[s].code]||'didn’t answer'}.`);
+    panel(saved.length?[added&&`${added} added`,up&&`${up} updated`].filter(Boolean).join(', '):'Nothing new',`Checked ${all.length} billing emails in ${ok} ${ok===1?'inbox':'inboxes'}${saved.length?'.':' and found nothing to change.'}`+part,null,[...saved.map(describe),...missed]);
+    if(saved.length){$('pundo').hidden=false;$('pundo').onclick=async()=>{$('panel').hidden=true;for(const c of saved)c.old?await put(c.old):await drop(c.next);toast('Scan changes undone')}}
+  }catch(e){
+    if(e?.code==='cancelled'||sig.aborted)$('panel').hidden=true;
+    else panel('The scan didn’t finish',(WHY[e?.code]||((e?.code==='tool_error'||e?.code==='held_export')&&e.message?clean(e.message).slice(0,240):'Something went wrong. Try again in a minute.'))+' Your list hasn’t changed.',null)
+  }finally{gmail.forget();scanning=null;ctl.abort();$('scan').disabled=false;$('scan').textContent='Scan a Gmail'}}
+$('scan').onclick=()=>{if(gmail.signIn())return;panel('Not set up yet','The Google Client ID hasn’t been added to config.js.',null)};
+$('pstop').onclick=()=>{scanning?.abort();$('ptext').textContent='Stopping…'};
+$('pclose').onclick=()=>$('panel').hidden=true;
+
+/* ---------- start ---------- */
+async function start(kept){
+  const slow=setTimeout(()=>{if(!loaded)$('per').textContent='Still trying to reach your saved list. Check your connection.'},10000);
+  const fail=t=>{clearTimeout(slow);if(!loaded)$('per').textContent=t};
+  const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):null;
+  const [db,user]=await Promise.all([use('db'),use('user')]);const id=user&&await user.id().catch(()=>null);
+  if(!db||!id)return fail('Your saved list isn’t available here. Reload the page.');
+  setDoc=db.doc(`data/users/${id}/settings`);store=db.collection(`data/users/${id}/lists/subs`);
+  const lost=()=>loaded?toast('The connection to your saved list was lost. Reopen the page to carry on.'):fail('Your saved list couldn’t be opened. Reopen the page to try again.');
+  let gotSet=false,first=true;
+  const ready=()=>{if(!loaded||!gotSet||!first)return;first=false;$('scan').disabled=$('add').disabled=false;
+    if(kept){if(kept.q){$('q').value=q=kept.q}if(kept.sort)$('sort').value=sort=kept.sort;render();if(kept.form)openForm(subs.find(s=>s.id===kept.edit)||null,kept.form)}
+    if(gmail.ready)scan();else if(window.signInProblem)panel('Not connected',window.signInProblem,null)};
+  store.onSnapshot(s=>{if(s.metadata.fromCache&&!s.size&&!loaded)return;clearTimeout(slow);subs=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.name);if(!s.metadata.fromCache)loaded=true;else if(!loaded){loaded=true;render();loaded=false;return}render();ready()},lost);
+  setDoc.onSnapshot(s=>{if(s.exists)settings={...s.data()};if(s.metadata.fromCache)return;gotSet=true;render();ready()},lost)}
+window.claude?.hot?.snapshot?.(()=>({q,sort,edit:editing?.id||null,form:$('dlg').open?formVals():null}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
